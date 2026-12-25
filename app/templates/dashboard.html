@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="container py-4">
+    <div class="page-header mb-4 d-flex justify-content-between align-items-center">
+        <div>
+            <h2 class="fw-bold mb-1">{{ t('My Dashboard') }}</h2>
+            <p class="text-muted mb-0">{{ t('Welcome back') }}, {{ current_user.full_name or current_user.username }}!</p>
+        </div>
+        <a href="{{ url_for('complaints.submit') }}" class="btn btn-primary">
+            <i class="bi bi-plus-circle me-2"></i>{{ t('New Complaint') }}
+        </a>
+    </div>
+
+    <!-- Stats Row -->
+    <div class="row g-4 mb-4">
+        <div class="col-6 col-md-3">
+            <div class="stat-card glass-card p-4">
+                <div class="stat-icon bg-primary-soft"><i class="bi bi-clipboard-data text-primary"></i></div>
+                <div class="stat-value mt-3">{{ total }}</div>
+                <div class="stat-label">{{ t('Total Filed') }}</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="stat-card glass-card p-4">
+                <div class="stat-icon bg-warning-soft"><i class="bi bi-hourglass-split text-warning"></i></div>
+                <div class="stat-value mt-3">{{ pending }}</div>
+                <div class="stat-label">{{ t('Pending') }}</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="stat-card glass-card p-4">
+                <div class="stat-icon bg-info-soft"><i class="bi bi-arrow-repeat text-info"></i></div>
+                <div class="stat-value mt-3">{{ in_progress }}</div>
+                <div class="stat-label">{{ t('In Progress') }}</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="stat-card glass-card p-4">
+                <div class="stat-icon bg-success-soft"><i class="bi bi-check-circle text-success"></i></div>
+                <div class="stat-value mt-3">{{ resolved }}</div>
+                <div class="stat-label">{{ t('Resolved') }}</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Recent Complaints -->
+        <div class="col-lg-8">
+            <div class="glass-card p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-semibold mb-0"><i class="bi bi-clock-history me-2 text-primary"></i>{{ t('Recent Complaints') }}</h5>
+                    <a href="{{ url_for('complaints.my_complaints') }}" class="btn btn-sm btn-outline-primary">
+                        {{ t('View All') }}
+                    </a>
+                </div>
+                {% if my_complaints %}
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>{{ t('Ticket') }}</th>
+                                <th>{{ t('Title') }}</th>
+                                <th>{{ t('Category') }}</th>
+                                <th>{{ t('Status') }}</th>
+                                <th>{{ t('Date') }}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for c in my_complaints %}
+                            <tr onclick="window.location='{{ url_for('complaints.detail', ticket_id=c.ticket_id) }}'" style="cursor:pointer">
+                                <td><span class="ticket-badge">{{ c.ticket_id }}</span></td>
+                                <td><span class="fw-medium">{{ c.title[:40] }}{% if c.title|length > 40 %}...{% endif %}</span></td>
+                                <td><span class="badge bg-secondary-soft text-secondary">{{ c.category }}</span></td>
+                                <td><span class="badge bg-{{ c.status_badge() }}-soft text-{{ c.status_badge() }} status-badge">{{ c.status.replace('_',' ').title() }}</span></td>
+                                <td class="text-muted small">{{ c.created_at.strftime('%d %b %Y') }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="empty-state text-center py-5">
+                    <i class="bi bi-clipboard2-x fs-1 text-muted"></i>
+                    <p class="text-muted mt-3 mb-3">{{ t("You haven't filed any complaints yet.") }}</p>
+                    <a href="{{ url_for('complaints.submit') }}" class="btn btn-primary btn-sm">
+                        <i class="bi bi-plus-circle me-1"></i>{{ t('File First Complaint') }}
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Category Chart -->
+        <div class="col-lg-4">
+            <div class="glass-card p-4 h-100">
+                <h5 class="fw-semibold mb-3"><i class="bi bi-pie-chart me-2 text-primary"></i>{{ t('By Category') }}</h5>
+                {% if category_data %}
+                <canvas id="categoryChart" height="220"></canvas>
+                {% else %}
+                <div class="empty-state text-center py-5">
+                    <i class="bi bi-bar-chart fs-1 text-muted"></i>
+                    <p class="text-muted mt-3 small">{{ t('Submit complaints to see analytics.') }}</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row g-3 mt-2">
+        <div class="col-12">
+            <div class="glass-card p-4">
+                <h5 class="fw-semibold mb-3"><i class="bi bi-lightning me-2 text-warning"></i>{{ t('Quick Actions') }}</h5>
+                <div class="row g-3">
+                    <div class="col-6 col-md-3">
+                        <a href="{{ url_for('complaints.submit') }}" class="quick-action-btn">
+                            <i class="bi bi-plus-circle-fill"></i>
+                            <span>{{ t('Submit Complaint') }}</span>
+                        </a>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <a href="{{ url_for('complaints.my_complaints') }}" class="quick-action-btn">
+                            <i class="bi bi-list-ul"></i>
+                            <span>{{ t('My Complaints') }}</span>
+                        </a>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <a href="{{ url_for('complaints.track') }}" class="quick-action-btn">
+                            <i class="bi bi-search"></i>
+                            <span>{{ t('Track Complaint') }}</span>
+                        </a>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <a href="{{ url_for('auth.profile') }}" class="quick-action-btn">
+                            <i class="bi bi-person-gear"></i>
+                            <span>{{ t('My Profile') }}</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+{% if category_data %}
+<script>
+const ctx = document.getElementById('categoryChart');
+new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+        labels: [{% for c, n in category_data %}'{{ c }}'{% if not loop.last %},{% endif %}{% endfor %}],
+        datasets: [{
+            data: [{% for c, n in category_data %}{{ n }}{% if not loop.last %},{% endif %}{% endfor %}],
+            backgroundColor: ['#6366f1','#06b6d4','#f59e0b','#10b981','#ef4444','#8b5cf6','#ec4899','#14b8a6'],
+            borderWidth: 0
+        }]
+    },
+    options: { responsive: true, plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, padding: 15, font: { size: 11 } } } }, cutout: '65%' }
+});
+</script>
+{% endif %}
+{% endblock %}

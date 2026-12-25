@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}Track Complaint{% endblock %}
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+            <div class="page-header text-center mb-5">
+                <div class="section-badge mx-auto mb-3">Track Your Complaint</div>
+                <h2 class="fw-bold">Check Complaint Status</h2>
+                <p class="text-muted">Enter your ticket ID to see real-time updates</p>
+            </div>
+            <div class="glass-card p-4 p-md-5 mb-4">
+                <form method="POST">
+                    <label class="form-label fw-medium">Ticket ID</label>
+                    <div class="d-flex gap-2">
+                        <div class="input-icon-group flex-grow-1">
+                            <i class="bi bi-ticket-fill input-icon text-primary"></i>
+                            <input type="text" class="form-control form-control-glass ps-5" name="ticket_id"
+                                placeholder="e.g. CH123456" style="text-transform:uppercase" required
+                                value="{{ request.form.get('ticket_id','') }}">
+                        </div>
+                        <button type="submit" class="btn btn-primary px-4">
+                            <i class="bi bi-search me-1"></i>Track
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            {% if complaint %}
+            <div class="glass-card p-4 fade-in-up">
+                <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+                    <div>
+                        <span class="ticket-badge-lg me-2">{{ complaint.ticket_id }}</span>
+                        <span class="badge bg-{{ complaint.status_badge() }} status-badge px-3 py-2">{{ complaint.status.replace('_',' ').title() }}</span>
+                    </div>
+                    <span class="text-muted small">{{ complaint.created_at.strftime('%d %b %Y') }}</span>
+                </div>
+                <h5 class="fw-semibold mb-2">{{ complaint.title }}</h5>
+                <p class="text-muted small mb-3">{{ complaint.description[:200] }}...</p>
+                <div class="row g-3 text-center mb-3">
+                    <div class="col-4">
+                        <div class="p-2 rounded-3 bg-soft">
+                            <div class="very-small text-muted mb-1">Category</div>
+                            <div class="small fw-semibold">{{ complaint.category }}</div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="p-2 rounded-3 bg-soft">
+                            <div class="very-small text-muted mb-1">Priority</div>
+                            <div class="small fw-semibold text-{{ complaint.priority_badge() }}">{{ complaint.priority.title() }}</div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="p-2 rounded-3 bg-soft">
+                            <div class="very-small text-muted mb-1">Updates</div>
+                            <div class="small fw-semibold">{{ complaint.updates.count() }}</div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Mini Timeline -->
+                {% set steps = [('pending','Submitted'),('reviewing','Under Review'),('in_progress','In Progress'),('resolved','Resolved')] %}
+                <div class="track-progress">
+                    {% set cur_idx = namespace(v=0) %}
+                    {% for s, label in steps %}{% if complaint.status == s %}{% set cur_idx.v = loop.index0 %}{% endif %}{% endfor %}
+                    {% if complaint.status == 'rejected' %}{% set cur_idx.v = -1 %}{% endif %}
+                    {% for s, label in steps %}
+                    <div class="track-step {{ 'done' if loop.index0 < cur_idx.v else 'active' if loop.index0 == cur_idx.v else '' }}">
+                        <div class="track-dot"></div>
+                        <div class="track-label">{{ label }}</div>
+                    </div>
+                    {% endfor %}
+                    {% if complaint.status == 'rejected' %}
+                    <div class="track-step active rejected">
+                        <div class="track-dot"></div>
+                        <div class="track-label text-danger">Rejected</div>
+                    </div>
+                    {% endif %}
+                </div>
+                {% if complaint.resolution_notes %}
+                <div class="mt-3 p-3 bg-success-soft rounded-3">
+                    <strong class="text-success small"><i class="bi bi-check-circle me-1"></i>Resolution:</strong>
+                    <p class="mb-0 small text-success-emphasis mt-1">{{ complaint.resolution_notes }}</p>
+                </div>
+                {% endif %}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

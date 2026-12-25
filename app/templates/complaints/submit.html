@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% block title %}Submit Complaint{% endblock %}
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="page-header mb-4">
+                <h2 class="fw-bold"><i class="bi bi-pencil-square me-2 text-primary"></i>Submit a Complaint</h2>
+                <p class="text-muted">Fill in the details below. All fields marked <span class="text-danger">*</span> are required.</p>
+            </div>
+            <div class="glass-card p-4 p-md-5">
+                <form method="POST" enctype="multipart/form-data" id="complaintForm">
+                    <div class="row g-4">
+                        <div class="col-12">
+                            <label class="form-label fw-medium">Complaint Title <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control form-control-glass" name="title" placeholder="Brief title of your complaint" required maxlength="200">
+                            <div class="form-text">Keep it short and descriptive (max 200 chars)</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-medium">Category <span class="text-danger">*</span></label>
+                            <select class="form-select form-control-glass" name="category" required>
+                                <option value="">-- Select Category --</option>
+                                {% for cat in categories %}
+                                <option value="{{ cat }}">{{ cat }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-medium">Priority</label>
+                            <select class="form-select form-control-glass" name="priority">
+                                <option value="low">🟢 Low</option>
+                                <option value="medium" selected>🟡 Medium</option>
+                                <option value="high">🔴 High</option>
+                                <option value="critical">⚫ Critical</option>
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-medium">Description <span class="text-danger">*</span></label>
+                            <textarea class="form-control form-control-glass" name="description" rows="5"
+                                placeholder="Describe your complaint in detail. Include relevant information such as dates, specific locations, people involved, etc." required minlength="20"></textarea>
+                            <div class="form-text">Minimum 20 characters. Be as specific as possible.</div>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-medium">Location / Area</label>
+                            <div class="input-icon-group">
+                                <i class="bi bi-geo-alt-fill input-icon"></i>
+                                <input type="text" class="form-control form-control-glass ps-5" name="location" placeholder="Ward no., street, area, district...">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-medium">Language</label>
+                            <select class="form-select form-control-glass" name="language">
+                                <option value="en">English</option>
+                                <option value="te">తెలుగు (Telugu)</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-medium">Attach Image (Optional)</label>
+                            <input type="file" class="form-control form-control-glass" name="image" accept="image/*" id="imageUpload" onchange="previewImage(this)">
+                            <div class="form-text">PNG, JPG, GIF, WEBP — Max 16MB</div>
+                        </div>
+                        <div class="col-12" id="imagePreviewContainer" style="display:none">
+                            <label class="form-label fw-medium">Image Preview</label>
+                            <div class="image-preview-wrapper">
+                                <img id="imagePreview" src="" alt="Preview" class="img-fluid rounded-3" style="max-height:200px">
+                                <button type="button" class="btn btn-sm btn-danger mt-2" onclick="clearImage()">
+                                    <i class="bi bi-x-circle me-1"></i>Remove
+                                </button>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="is_anonymous" id="anonymousCheck">
+                                <label class="form-check-label" for="anonymousCheck">
+                                    <strong>Submit Anonymously</strong>
+                                    <span class="text-muted small d-block">Your identity will not be shown to admins. Note: you can still track via ticket ID.</span>
+                                </label>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <div class="d-flex gap-3 flex-wrap">
+                                <button type="submit" class="btn btn-primary btn-lg px-5" id="submitBtn">
+                                    <i class="bi bi-send me-2"></i>Submit Complaint
+                                </button>
+                                <a href="{{ url_for('main.dashboard') }}" class="btn btn-outline-secondary btn-lg px-4">Cancel</a>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+function previewImage(input) {
+    if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = e => {
+            document.getElementById('imagePreview').src = e.target.result;
+            document.getElementById('imagePreviewContainer').style.display = 'block';
+        };
+        reader.readAsDataURL(input.files[0]);
+    }
+}
+function clearImage() {
+    document.getElementById('imageUpload').value = '';
+    document.getElementById('imagePreviewContainer').style.display = 'none';
+}
+document.getElementById('complaintForm').addEventListener('submit', function() {
+    const btn = document.getElementById('submitBtn');
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Submitting...';
+    btn.disabled = true;
+});
+</script>
+{% endblock %}

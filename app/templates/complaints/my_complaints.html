@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% block title %}My Complaints{% endblock %}
+{% block content %}
+<div class="container py-4">
+    <div class="page-header mb-4 d-flex justify-content-between align-items-center flex-wrap gap-3">
+        <div>
+            <h2 class="fw-bold mb-1">My Complaints</h2>
+            <p class="text-muted mb-0">{{ complaints.total }} complaint(s) found</p>
+        </div>
+        <a href="{{ url_for('complaints.submit') }}" class="btn btn-primary">
+            <i class="bi bi-plus-circle me-2"></i>New Complaint
+        </a>
+    </div>
+
+    <!-- Filters -->
+    <div class="glass-card p-3 mb-4">
+        <form method="GET" class="row g-3 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label small fw-medium text-muted">Search</label>
+                <div class="input-icon-group">
+                    <i class="bi bi-search input-icon"></i>
+                    <input type="text" class="form-control form-control-glass ps-5" name="search" value="{{ search }}" placeholder="Search by title, ticket ID...">
+                </div>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small fw-medium text-muted">Status</label>
+                <select class="form-select form-control-glass" name="status">
+                    <option value="">All Statuses</option>
+                    {% for s in ['pending','reviewing','in_progress','resolved','rejected'] %}
+                    <option value="{{ s }}" {{ 'selected' if status_filter == s }}>{{ s.replace('_',' ').title() }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small fw-medium text-muted">Category</label>
+                <select class="form-select form-control-glass" name="category">
+                    <option value="">All Categories</option>
+                    {% for cat in categories %}
+                    <option value="{{ cat }}" {{ 'selected' if category_filter == cat }}>{{ cat }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2 d-flex gap-2">
+                <button type="submit" class="btn btn-primary w-100">Filter</button>
+                <a href="{{ url_for('complaints.my_complaints') }}" class="btn btn-outline-secondary">
+                    <i class="bi bi-x-circle"></i>
+                </a>
+            </div>
+        </form>
+    </div>
+
+    {% if complaints.items %}
+    <div class="row g-4">
+        {% for c in complaints.items %}
+        <div class="col-12">
+            <a href="{{ url_for('complaints.detail', ticket_id=c.ticket_id) }}" class="complaint-list-card glass-card p-4 d-block text-decoration-none">
+                <div class="row align-items-center g-3">
+                    <div class="col-md-6">
+                        <div class="d-flex align-items-start gap-3">
+                            <div class="complaint-icon bg-{{ c.priority_badge() }}-soft">
+                                <i class="bi bi-clipboard2-fill text-{{ c.priority_badge() }}"></i>
+                            </div>
+                            <div>
+                                <div class="fw-semibold mb-1">{{ c.title }}</div>
+                                <div class="text-muted small mb-1">{{ c.description[:100] }}...</div>
+                                <span class="ticket-badge">{{ c.ticket_id }}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-2 text-md-center">
+                        <span class="badge bg-secondary-soft text-secondary">{{ c.category }}</span>
+                    </div>
+                    <div class="col-md-2 text-md-center">
+                        <span class="badge bg-{{ c.status_badge() }} status-badge">{{ c.status.replace('_',' ').title() }}</span>
+                    </div>
+                    <div class="col-md-2 text-md-end">
+                        <div class="text-muted small">{{ c.created_at.strftime('%d %b %Y') }}</div>
+                        <div class="very-small text-muted">{{ c.created_at.strftime('%I:%M %p') }}</div>
+                    </div>
+                </div>
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Pagination -->
+    {% if complaints.pages > 1 %}
+    <nav class="mt-4">
+        <ul class="pagination justify-content-center gap-1">
+            {% if complaints.has_prev %}
+            <li class="page-item"><a class="page-link rounded-pill" href="{{ url_for('complaints.my_complaints', page=complaints.prev_num, status=status_filter, category=category_filter, search=search) }}"><i class="bi bi-chevron-left"></i></a></li>
+            {% endif %}
+            {% for p in complaints.iter_pages(left_edge=2, right_edge=2, left_current=2, right_current=2) %}
+                {% if p %}
+                <li class="page-item {{ 'active' if p == complaints.page }}">
+                    <a class="page-link rounded-pill" href="{{ url_for('complaints.my_complaints', page=p, status=status_filter, category=category_filter, search=search) }}">{{ p }}</a>
+                </li>
+                {% else %}
+                <li class="page-item disabled"><span class="page-link">…</span></li>
+                {% endif %}
+            {% endfor %}
+            {% if complaints.has_next %}
+            <li class="page-item"><a class="page-link rounded-pill" href="{{ url_for('complaints.my_complaints', page=complaints.next_num, status=status_filter, category=category_filter, search=search) }}"><i class="bi bi-chevron-right"></i></a></li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+
+    {% else %}
+    <div class="glass-card p-5 text-center">
+        <i class="bi bi-clipboard2-x fs-1 text-muted mb-3 d-block"></i>
+        <h5 class="text-muted">No complaints found</h5>
+        <p class="text-muted small">{% if search or status_filter or category_filter %}Try adjusting your filters.{% else %}You haven't filed any complaints yet.{% endif %}</p>
+        {% if not search and not status_filter and not category_filter %}
+        <a href="{{ url_for('complaints.submit') }}" class="btn btn-primary mt-2">
+            <i class="bi bi-plus-circle me-2"></i>Submit First Complaint
+        </a>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

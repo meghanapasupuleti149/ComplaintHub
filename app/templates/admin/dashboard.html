@@ -1,0 +1,198 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block content %}
+<div class="container-fluid py-4 px-4">
+    <div class="page-header mb-4 d-flex justify-content-between align-items-center flex-wrap gap-3">
+        <div>
+            <h1>{{ t('Admin Dashboard') }}</h1>
+
+<p>
+    {{ t("Welcome") }}, {{ current_user.full_name or current_user.username }}.
+    {{ t("Here's what's happening today") }}
+</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{{ url_for('admin.complaints') }}" class="btn btn-outline-primary btn-sm">
+                <i class="bi bi-clipboard-data me-1"></i>{{ t('All Complaints') }}
+            </a>
+            <a href="{{ url_for('admin.analytics') }}" class="btn btn-primary btn-sm">
+                <i class="bi bi-graph-up me-1"></i>{{ t('Analytics') }}
+            </a>
+        </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="row g-4 mb-4">
+        {% set stat_cards = [
+            (total, 'Total Complaints', 'bi-clipboard-data', 'primary', '#6366f1'),
+            (pending, 'Pending', 'bi-hourglass-split', 'warning', '#f59e0b'),
+            (reviewing, 'Under Review', 'bi-eye', 'info', '#06b6d4'),
+            (in_progress, 'In Progress', 'bi-arrow-repeat', 'primary', '#3b82f6'),
+            (resolved, 'Resolved', 'bi-check-circle', 'success', '#10b981'),
+            (rejected, 'Rejected', 'bi-x-circle', 'danger', '#ef4444'),
+            (total_users, 'Total Users', 'bi-people', 'secondary', '#8b5cf6'),
+        ] %}
+        {% for val, label, icon, color, hex in stat_cards %}
+        <div class="col-6 col-md-4 col-xl-3">
+            <div class="admin-stat-card glass-card p-4" style="--accent: {{ hex }}">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="stat-value-lg">{{ val }}</div>
+                        <div class="stat-label-sm text-muted">{{ label }}</div>
+                    </div>
+                    <div class="admin-stat-icon"><i class="bi {{ icon }}"></i></div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="row g-4 mb-4">
+        <!-- Monthly Trend Chart -->
+        <div class="col-lg-8">
+            <div class="glass-card p-4 h-100">
+                <h5 class="fw-semibold mb-3"><i class="bi bi-graph-up me-2 text-primary"></i>Monthly Complaints Trend</h5>
+                <canvas id="monthlyChart" height="130"></canvas>
+            </div>
+        </div>
+        <!-- Status Donut -->
+        <div class="col-lg-4">
+            <div class="glass-card p-4 h-100">
+                <h5 class="fw-semibold mb-3"><i class="bi bi-pie-chart me-2 text-primary"></i>Status Distribution</h5>
+                <canvas id="statusChart" height="220"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <!-- Category Chart -->
+        <!-- <div class="col-lg-5">
+            <div class="glass-card p-4 h-100">
+                <h5 class="fw-semibold mb-3"><i class="bi bi-bar-chart me-2 text-primary"></i>By Category</h5>
+                <canvas id="categoryChart"></canvas>
+            </div>
+        </div> -->
+        <!-- Priority Chart -->
+        <div class="col-lg-4">
+            <div class="glass-card p-4 h-100">
+                <h5 class="fw-semibold mb-3"><i class="bi bi-exclamation-triangle me-2 text-warning"></i>By Priority</h5>
+                <canvas id="priorityChart" height="250"></canvas>
+            </div>
+        </div>
+        <!-- Recent Activity -->
+        <div class="col-lg-8">
+            <div class="glass-card p-4 h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-semibold mb-0"><i class="bi bi-activity me-2 text-primary"></i>Recent Activity</h5>
+                    <a href="{{ url_for('admin.complaints') }}" class="btn btn-sm btn-outline-primary">View All</a>
+                </div>
+                <div class="recent-list" style="max-height:300px;overflow-y:auto">
+                    {% for c in recent %}
+                    <a href="{{ url_for('admin.complaint_detail', complaint_id=c.id) }}" class="recent-item d-flex align-items-center gap-3 p-2 rounded-3 text-decoration-none mb-2">
+                        <div class="recent-dot bg-{{ c.status_badge() }}"></div>
+                        <div class="flex-grow-1 min-w-0">
+                            <div class="fw-medium small text-truncate">{{ c.title }}</div>
+                            <div class="very-small text-muted">{{ c.ticket_id }} • {{ c.category }}</div>
+                        </div>
+                        <span class="badge bg-{{ c.status_badge() }} very-small">{{ c.status.replace('_',' ').title() }}</span>
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Complaints Table -->
+    <div class="glass-card p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="fw-semibold mb-0"><i class="bi bi-clock-history me-2 text-primary"></i>Latest Complaints</h5>
+            <a href="{{ url_for('admin.complaints') }}" class="btn btn-sm btn-outline-primary">View All</a>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Ticket</th><th>Title</th><th>Category</th><th>Priority</th><th>Status</th><th>Date</th><th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for c in recent %}
+                    <tr>
+                        <td><span class="ticket-badge">{{ c.ticket_id }}</span></td>
+                        <td><span class="fw-medium">{{ c.title[:40] }}{% if c.title|length > 40 %}...{% endif %}</span></td>
+                        <td><span class="badge bg-secondary-soft text-secondary">{{ c.category }}</span></td>
+                        <td><span class="badge bg-{{ c.priority_badge() }}-soft text-{{ c.priority_badge() }}">{{ c.priority.title() }}</span></td>
+                        <td><span class="badge bg-{{ c.status_badge() }} status-badge">{{ c.status.replace('_',' ').title() }}</span></td>
+                        <td class="text-muted small">{{ c.created_at.strftime('%d %b') }}</td>
+                        <td>
+                            <a href="{{ url_for('admin.complaint_detail', complaint_id=c.id) }}" class="btn btn-sm btn-outline-primary rounded-pill">
+                                <i class="bi bi-eye me-1"></i>Review
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+const chartDefaults = { borderWidth: 0, hoverOffset: 4 };
+// Monthly Chart
+new Chart(document.getElementById('monthlyChart'), {
+    type: 'line',
+    data: {
+        labels: [{% for m in monthly %}'{{ m.month }}'{% if not loop.last %},{% endif %}{% endfor %}],
+        datasets: [{
+            label: 'Complaints',
+            data: [{% for m in monthly %}{{ m.count }}{% if not loop.last %},{% endif %}{% endfor %}],
+            borderColor: '#6366f1', backgroundColor: 'rgba(99,102,241,0.1)',
+            tension: 0.4, fill: true, pointBackgroundColor: '#6366f1', pointRadius: 5
+        }]
+    },
+    options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true,         min: 0,
+        max: 10,
+        ticks: {
+            stepSize: 2
+        },
+grid: { color: 'rgba(0,0,0,0.05)' } }, x: { grid: { display: false } } } }
+});
+// Status Chart
+new Chart(document.getElementById('statusChart'), {
+    type: 'doughnut',
+    data: {
+        labels: [{% for s, n in status_data %}'{{ s.replace("_"," ").title() }}'{% if not loop.last %},{% endif %}{% endfor %}],
+        datasets: [{ data: [{% for s, n in status_data %}{{ n }}{% if not loop.last %},{% endif %}{% endfor %}],
+            backgroundColor: ['#f59e0b','#06b6d4','#3b82f6','#10b981','#ef4444'], ...chartDefaults }]
+    },
+    options: { responsive: true, cutout: '65%', plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, padding: 12, font: { size: 11 } } } } }
+});
+// Category Chart
+// new Chart(document.getElementById('categoryChart'), {
+//     type: 'bar',
+//     data: {
+//         labels: [{% for c, n in category_data %}'{{ c }}'{% if not loop.last %},{% endif %}{% endfor %}],
+//         datasets: [{ label: 'Complaints', data: [{% for c, n in category_data %}{{ n }}{% if not loop.last %},{% endif %}{% endfor %}],
+//             backgroundColor: '#6366f1', borderRadius: 6 }]
+//     },
+//     options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true,         min: 0,
+//         max: 10,
+//         ticks: {
+//             stepSize: 2
+//         },
+// grid: { color: 'rgba(0,0,0,0.05)' } }, x: { grid: { display: false } } } }
+// });
+// Priority Chart
+new Chart(document.getElementById('priorityChart'), {
+    type: 'polarArea',
+    data: {
+        labels: [{% for p, n in priority_data %}'{{ p.title() }}'{% if not loop.last %},{% endif %}{% endfor %}],
+        datasets: [{ data: [{% for p, n in priority_data %}{{ n }}{% if not loop.last %},{% endif %}{% endfor %}],
+            backgroundColor: ['#10b981','#f59e0b','#ef4444','#111827'], ...chartDefaults }]
+    },
+    options: { responsive: true, plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, padding: 10, font: { size: 11 } } } } }
+});
+</script>
+{% endblock %}

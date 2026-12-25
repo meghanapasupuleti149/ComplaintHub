@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Login{% endblock %}
+{% block content %}
+<div class="auth-page">
+    <div class="auth-bg-shapes">
+        <div class="shape shape-1"></div>
+        <div class="shape shape-2"></div>
+    </div>
+    <div class="container">
+        <div class="row justify-content-center align-items-center min-vh-90">
+            <div class="col-md-5 col-lg-4">
+                <div class="auth-card glass-card p-4 p-md-5">
+                    <div class="text-center mb-4">
+                        <div class="auth-logo mb-3">
+                            <i class="bi bi-shield-check-fill"></i>
+                        </div>
+                        <h2 class="fw-bold mb-1">Welcome Back</h2>
+                        <p class="text-muted small">Sign in to your ComplaintHub account</p>
+                    </div>
+                    <form method="POST" action="{{ url_for('auth.login') }}">
+                        <div class="mb-3">
+                            <label class="form-label fw-medium">Email Address</label>
+                            <div class="input-icon-group">
+                                <i class="bi bi-envelope-fill input-icon"></i>
+                                <input type="email" class="form-control form-control-glass ps-5" name="email" placeholder="you@example.com" required autofocus>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-medium d-flex justify-content-between">
+                                Password
+                                <a href="#" class="text-primary text-decoration-none small">Forgot password?</a>
+                            </label>
+                            <div class="input-icon-group">
+                                <i class="bi bi-lock-fill input-icon"></i>
+                                <input type="password" class="form-control form-control-glass ps-5" name="password" id="passwordField" placeholder="••••••••" required>
+                                <button type="button" class="btn btn-sm input-icon-right border-0 bg-transparent" onclick="togglePassword('passwordField', 'eyeIcon')">
+                                    <i class="bi bi-eye" id="eyeIcon"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="mb-4 d-flex justify-content-between align-items-center">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="remember" id="rememberMe">
+                                <label class="form-check-label small" for="rememberMe">Remember me</label>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100 btn-auth">
+                            <i class="bi bi-box-arrow-in-right me-2"></i>Sign In
+                        </button>
+                    </form>
+                    <div class="divider-text my-4">or</div>
+                    <div class="text-center">
+                        <p class="text-muted small mb-0">Don't have an account?
+                            <a href="{{ url_for('auth.register') }}" class="text-primary fw-semibold text-decoration-none">Register here</a>
+                        </p>
+                    </div>
+                    <!-- <div class="demo-creds mt-4 p-3 rounded-3">
+                        <p class="very-small text-muted text-center mb-2 fw-semibold">Demo Credentials</p>
+                        <div class="d-flex justify-content-around very-small">
+                            <div><strong>Admin:</strong> admin@complainthub.com / admin123</div>
+                        </div>
+                        <div class="d-flex justify-content-around very-small mt-1">
+                            <div><strong>User:</strong> user@complainthub.com / user123</div>
+                        </div>
+                    </div> -->
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

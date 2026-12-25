@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+{% block content %}
+
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="hero-bg-shapes">
+        <div class="shape shape-1"></div>
+        <div class="shape shape-2"></div>
+        <div class="shape shape-3"></div>
+    </div>
+    <div class="container py-5">
+        <div class="row align-items-center min-vh-85">
+            <div class="col-lg-6 hero-content" data-aos="fade-right">
+                <div class="hero-badge mb-3">
+                    <i class="bi bi-lightning-fill me-2"></i>
+                    Fast. Transparent. Effective.
+                </div>
+                <h1 class="hero-title">
+                    Your Complaints,<br>
+                    <span class="gradient-text">Our Priority</span>
+                </h1>
+                <p class="hero-subtitle">
+                    Submit, track, and resolve civic complaints with ease.
+                    ComplaintHub connects citizens with administration for faster resolution.
+                </p>
+                <p class="hero-subtitle-te d-none" id="heroSubTe">
+                    మీ ఫిర్యాదులను సమర్థవంతంగా సమర్పించండి, ట్రాక్ చేయండి మరియు పరిష్కరించండి.
+                </p>
+                <div class="hero-actions d-flex flex-wrap gap-3 mt-4">
+                    <a href="{{ url_for('auth.register') }}" class="btn btn-hero-primary">
+                        <i class="bi bi-plus-circle me-2"></i>Submit Complaint
+                    </a>
+                    <a href="{{ url_for('complaints.track') }}" class="btn btn-hero-outline">
+                        <i class="bi bi-search me-2"></i>Track Status
+                    </a>
+                </div>
+                <div class="hero-stats mt-5">
+                    <div class="hero-stat">
+                        <div class="hero-stat-number">{{ stats.total }}+</div>
+                        <div class="hero-stat-label">Complaints Filed</div>
+                    </div>
+                    <div class="hero-stat-divider"></div>
+                    <div class="hero-stat">
+                        <div class="hero-stat-number">{{ stats.resolved }}+</div>
+                        <div class="hero-stat-label">Resolved</div>
+                    </div>
+                    <div class="hero-stat-divider"></div>
+                    <div class="hero-stat">
+                        <div class="hero-stat-number">{{ stats.users }}+</div>
+                        <div class="hero-stat-label">Citizens</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6 hero-visual d-none d-lg-flex justify-content-center" data-aos="fade-left">
+                <div class="hero-card-stack">
+                    <div class="floating-card card-1 glass-card-hero">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="fc-icon bg-success-soft"><i class="bi bi-check-circle-fill text-success"></i></div>
+                            <div>
+                                <div class="fw-semibold small">Complaint #CH004821</div>
+                                <div class="text-success very-small fw-medium">✓ Resolved in 2 days</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="floating-card card-2 glass-card-hero">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="fc-icon bg-warning-soft"><i class="bi bi-clock-fill text-warning"></i></div>
+                            <div>
+                                <div class="fw-semibold small">Road Repair — Ward 5</div>
+                                <div class="text-warning very-small fw-medium">⟳ In Progress</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="floating-card card-3 glass-card-hero">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="fc-icon bg-primary-soft"><i class="bi bi-droplet-fill text-primary"></i></div>
+                            <div>
+                                <div class="fw-semibold small">Water Supply Issue</div>
+                                <div class="text-primary very-small fw-medium">New Complaint</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="hero-ring"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Categories Section -->
+<section class="section-padding">
+    <div class="container">
+        <div class="section-header text-center mb-5">
+            <div class="section-badge">Categories</div>
+            <h2 class="section-title">File Complaints Across<br><span class="gradient-text">All Departments</span></h2>
+        </div>
+        <div class="row g-4">
+            {% set cats = [
+                ('Infrastructure', 'bi-building', 'primary', 'Roads, bridges, footpaths'),
+                ('Water Supply', 'bi-droplet-fill', 'info', 'Leakage, shortage, quality'),
+                ('Electricity', 'bi-lightning-fill', 'warning', 'Outages, faulty lines'),
+                ('Health', 'bi-heart-pulse-fill', 'danger', 'Hospitals, sanitation'),
+                ('Education', 'bi-mortarboard-fill', 'success', 'Schools, colleges'),
+                ('Environment', 'bi-tree-fill', 'secondary', 'Pollution, waste'),
+                ('Roads', 'bi-sign-intersection-fill', 'dark', 'Potholes, signage'),
+                ('Public Safety', 'bi-shield-fill-check', 'primary', 'Police, emergency')
+            ] %}
+            {% for cat, icon, color, desc in cats %}
+            <div class="col-6 col-md-3">
+                <a href="{{ url_for('complaints.submit') }}" class="category-card glass-card text-decoration-none d-block p-4 text-center">
+                    <div class="cat-icon bg-{{ color }}-soft mb-3">
+                        <i class="bi {{ icon }} text-{{ color }} fs-4"></i>
+                    </div>
+                    <div class="fw-semibold mb-1">{{ cat }}</div>
+                    <div class="text-muted very-small">{{ desc }}</div>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- How It Works -->
+<section class="section-padding bg-gradient-subtle">
+    <div class="container">
+        <div class="section-header text-center mb-5">
+            <div class="section-badge">Process</div>
+            <h2 class="section-title">How It <span class="gradient-text">Works</span></h2>
+        </div>
+        <div class="row g-4 justify-content-center">
+            {% set steps = [
+                ('1', 'bi-person-plus-fill', 'Register', 'Create your free account in seconds.'),
+                ('2', 'bi-pencil-square', 'Submit', 'File your complaint with details and photos.'),
+                ('3', 'bi-bell-fill', 'Track', 'Get real-time updates on your complaint.'),
+                ('4', 'bi-check-circle-fill', 'Resolved', 'Receive notification when resolved.')
+            ] %}
+            {% for num, icon, title, desc in steps %}
+            <div class="col-md-3 col-sm-6">
+                <div class="step-card text-center">
+                    <div class="step-number">{{ num }}</div>
+                    <div class="step-icon"><i class="bi {{ icon }}"></i></div>
+                    <h5 class="fw-semibold mt-3 mb-2">{{ title }}</h5>
+                    <p class="text-muted small mb-0">{{ desc }}</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- CTA Section -->
+<section class="cta-section section-padding">
+    <div class="container">
+        <div class="cta-box glass-card-cta text-center p-5">
+            <div class="cta-icon mb-4"><i class="bi bi-megaphone-fill"></i></div>
+            <h2 class="fw-bold mb-3">Ready to Make Your Voice Heard?</h2>
+            <p class="text-muted mb-4">Join thousands of citizens who trust ComplaintHub for faster resolution.</p>
+            <a href="{{ url_for('auth.register') }}" class="btn btn-hero-primary btn-lg me-3">
+                <i class="bi bi-person-plus me-2"></i>Get Started Free
+            </a>
+            <a href="{{ url_for('auth.login') }}" class="btn btn-hero-outline btn-lg">
+                <i class="bi bi-box-arrow-in-right me-2"></i>Login
+            </a>
+        </div>
+    </div>
+</section>
+{% endblock %}

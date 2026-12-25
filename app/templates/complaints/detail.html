@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% block title %}{{ complaint.ticket_id }}{% endblock %}
+{% block content %}
+<div class="container py-4">
+    <div class="row">
+        <div class="col-lg-8">
+            <!-- Complaint Header -->
+            <div class="glass-card p-4 mb-4">
+                <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-3">
+                    <div>
+                        <div class="d-flex align-items-center gap-2 mb-2">
+                            <span class="ticket-badge-lg">{{ complaint.ticket_id }}</span>
+                            <span class="badge bg-{{ complaint.status_badge() }} status-badge px-3 py-2">
+                                {{ complaint.status.replace('_',' ').title() }}
+                            </span>
+                            <span class="badge bg-{{ complaint.priority_badge() }}-soft text-{{ complaint.priority_badge() }} px-3 py-2">
+                                {{ complaint.priority.title() }} Priority
+                            </span>
+                        </div>
+                        <h3 class="fw-bold mb-1">{{ complaint.title }}</h3>
+                        <div class="d-flex flex-wrap gap-3 text-muted small mt-2">
+                            <span><i class="bi bi-tag me-1"></i>{{ complaint.category }}</span>
+                            <span><i class="bi bi-calendar3 me-1"></i>{{ complaint.created_at.strftime('%d %B %Y, %I:%M %p') }}</span>
+                            {% if complaint.location %}
+                            <span><i class="bi bi-geo-alt me-1"></i>{{ complaint.location }}</span>
+                            {% endif %}
+                            {% if complaint.is_anonymous %}
+                            <span class="text-warning"><i class="bi bi-incognito me-1"></i>Anonymous</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                <hr>
+                <div class="complaint-description">
+                    <h6 class="fw-semibold text-muted mb-2 text-uppercase small letter-spacing">Description</h6>
+                    <p class="mb-0" style="line-height:1.8; white-space:pre-wrap;">{{ complaint.description }}</p>
+                </div>
+                {% if complaint.image_path %}
+                <div class="mt-4">
+                    <h6 class="fw-semibold text-muted mb-2 text-uppercase small">Attached Image</h6>
+                    <img src="{{ url_for('complaints.uploaded_file', filename=complaint.image_path) }}"
+                         alt="Complaint image" class="img-fluid rounded-3 shadow-sm" style="max-height:400px">
+                </div>
+                {% endif %}
+                {% if complaint.resolution_notes %}
+                <div class="mt-4 p-3 bg-success-soft rounded-3">
+                    <h6 class="fw-semibold text-success mb-2"><i class="bi bi-check-circle me-2"></i>Resolution Notes</h6>
+                    <p class="mb-0 text-success-emphasis">{{ complaint.resolution_notes }}</p>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Updates Timeline -->
+            <div class="glass-card p-4">
+                <h5 class="fw-semibold mb-4"><i class="bi bi-clock-history me-2 text-primary"></i>Updates Timeline</h5>
+                <div class="timeline">
+                    {% for update in updates %}
+                    <div class="timeline-item">
+                        <div class="timeline-dot bg-{{ 'success' if update.new_status == 'resolved' else 'primary' if update.new_status == 'in_progress' else 'warning' if update.new_status == 'pending' else 'info' }}"></div>
+                        <div class="timeline-content glass-card-inner p-3">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <div class="d-flex align-items-center gap-2">
+                                    <div class="timeline-avatar">{{ update.updated_by.full_name[0] if update.updated_by.full_name else 'A' }}</div>
+                                    <div>
+                                        <span class="fw-semibold small">{{ update.updated_by.full_name or update.updated_by.username }}</span>
+                                        <span class="text-muted small ms-1">({{ 'Admin' if update.updated_by.is_admin() else 'User' }})</span>
+                                    </div>
+                                </div>
+                                <span class="text-muted very-small">{{ update.created_at.strftime('%d %b %Y, %I:%M %p') }}</span>
+                            </div>
+                            {% if update.old_status and update.new_status and update.old_status != update.new_status %}
+                            <div class="mb-2">
+                                <span class="badge bg-secondary-soft text-secondary very-small">{{ update.old_status.replace('_',' ').title() }}</span>
+                                <i class="bi bi-arrow-right text-muted mx-1 very-small"></i>
+                                <span class="badge bg-primary-soft text-primary very-small">{{ update.new_status.replace('_',' ').title() }}</span>
+                            </div>
+                            {% endif %}
+                            <p class="mb-0 small">{{ update.message }}</p>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="col-lg-4 mt-4 mt-lg-0">
+            <div class="glass-card p-4 mb-4">
+                <h6 class="fw-semibold mb-3 text-muted text-uppercase small">Complaint Info</h6>
+                <div class="info-row"><span class="info-label">Ticket ID</span><span class="info-value ticket-badge-sm">{{ complaint.ticket_id }}</span></div>
+                <div class="info-row"><span class="info-label">Status</span><span class="info-value"><span class="badge bg-{{ complaint.status_badge() }}">{{ complaint.status.replace('_',' ').title() }}</span></span></div>
+                <div class="info-row"><span class="info-label">Priority</span><span class="info-value"><span class="badge bg-{{ complaint.priority_badge() }}-soft text-{{ complaint.priority_badge() }}">{{ complaint.priority.title() }}</span></span></div>
+                <div class="info-row"><span class="info-label">Category</span><span class="info-value">{{ complaint.category }}</span></div>
+                <div class="info-row"><span class="info-label">Filed On</span><span class="info-value">{{ complaint.created_at.strftime('%d %b %Y') }}</span></div>
+                {% if complaint.resolved_at %}
+                <div class="info-row"><span class="info-label">Resolved On</span><span class="info-value text-success">{{ complaint.resolved_at.strftime('%d %b %Y') }}</span></div>
+                {% endif %}
+                {% if complaint.assignee %}
+                <div class="info-row"><span class="info-label">Assigned To</span><span class="info-value">{{ complaint.assignee.full_name }}</span></div>
+                {% endif %}
+            </div>
+
+            <!-- Status Progress -->
+            <div class="glass-card p-4">
+                <h6 class="fw-semibold mb-3 text-muted text-uppercase small">Progress</h6>
+                {% set status_order = ['pending', 'reviewing', 'in_progress', 'resolved'] %}
+                {% for s in status_order %}
+                <div class="progress-step d-flex align-items-center gap-3 mb-3">
+                    <div class="progress-dot {{ 'active' if complaint.status == s else 'done' if status_order.index(s) < status_order.index(complaint.status) else '' }}">
+                        <i class="bi bi-{{ 'check-lg' if status_order.index(s) < status_order.index(complaint.status) else 'circle' if complaint.status != s else 'record-fill' }}"></i>
+                    </div>
+                    <span class="small {{ 'fw-semibold text-primary' if complaint.status == s else 'text-muted' }}">{{ s.replace('_',' ').title() }}</span>
+                </div>
+                {% endfor %}
+                {% if complaint.status == 'rejected' %}
+                <div class="progress-step d-flex align-items-center gap-3 mb-3">
+                    <div class="progress-dot danger"><i class="bi bi-x-lg"></i></div>
+                    <span class="small fw-semibold text-danger">Rejected</span>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+{% block title %}Manage {{ complaint.ticket_id }}{% endblock %}
+{% block content %}
+<div class="container-fluid py-4 px-4">
+    <div class="mb-4">
+        <a href="{{ url_for('admin.complaints') }}" class="btn btn-sm btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i>Back to Complaints
+        </a>
+    </div>
+    <div class="row g-4">
+        <!-- Left: Complaint Info -->
+        <div class="col-lg-7">
+            <div class="glass-card p-4 mb-4">
+                <div class="d-flex align-items-start justify-content-between flex-wrap gap-2 mb-3">
+                    <div>
+                        <span class="ticket-badge-lg me-2">{{ complaint.ticket_id }}</span>
+                        <span class="badge bg-{{ complaint.status_badge() }} status-badge px-3 py-2">{{ complaint.status.replace('_',' ').title() }}</span>
+                        <span class="badge bg-{{ complaint.priority_badge() }}-soft text-{{ complaint.priority_badge() }} px-3 py-2 ms-1">{{ complaint.priority.title() }}</span>
+                    </div>
+                    <span class="text-muted small">{{ complaint.created_at.strftime('%d %B %Y, %I:%M %p') }}</span>
+                </div>
+                <h3 class="fw-bold mb-2">{{ complaint.title }}</h3>
+                <div class="d-flex flex-wrap gap-3 text-muted small mb-3">
+                    <span><i class="bi bi-tag me-1"></i>{{ complaint.category }}</span>
+                    <span><i class="bi bi-person me-1"></i>{{ complaint.author.full_name or complaint.author.username }}{% if complaint.is_anonymous %} <span class="text-warning">(Anonymous)</span>{% endif %}</span>
+                    {% if complaint.location %}<span><i class="bi bi-geo-alt me-1"></i>{{ complaint.location }}</span>{% endif %}
+                    <span><i class="bi bi-envelope me-1"></i>{{ complaint.author.email }}</span>
+                </div>
+                <hr>
+                <h6 class="text-muted text-uppercase small fw-semibold mb-2">Description</h6>
+                <p style="line-height:1.8; white-space:pre-wrap;">{{ complaint.description }}</p>
+                {% if complaint.image_path %}
+                <div class="mt-3">
+                    <h6 class="text-muted text-uppercase small fw-semibold mb-2">Attached Image</h6>
+                    <img src="{{ url_for('complaints.uploaded_file', filename=complaint.image_path) }}"
+                         alt="Complaint image" class="img-fluid rounded-3 shadow-sm" style="max-height:350px">
+                </div>
+                {% endif %}
+                {% if complaint.resolution_notes %}
+                <div class="mt-3 p-3 bg-success-soft rounded-3">
+                    <h6 class="text-success fw-semibold mb-1"><i class="bi bi-check-circle me-1"></i>Resolution Notes</h6>
+                    <p class="text-success-emphasis mb-0">{{ complaint.resolution_notes }}</p>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Updates Timeline -->
+            <div class="glass-card p-4">
+                <h5 class="fw-semibold mb-4"><i class="bi bi-clock-history me-2 text-primary"></i>Activity Timeline</h5>
+                <div class="timeline">
+                    {% for update in updates %}
+                    <div class="timeline-item">
+                        <div class="timeline-dot bg-primary"></div>
+                        <div class="timeline-content glass-card-inner p-3">
+                            <div class="d-flex justify-content-between align-items-start mb-1">
+                                <div class="d-flex align-items-center gap-2">
+                                    <div class="timeline-avatar admin">{{ update.updated_by.full_name[0] if update.updated_by.full_name else 'A' }}</div>
+                                    <span class="fw-semibold small">{{ update.updated_by.full_name or update.updated_by.username }}</span>
+                                    <span class="badge bg-{{ 'danger' if update.updated_by.is_admin() else 'primary' }}-soft text-{{ 'danger' if update.updated_by.is_admin() else 'primary' }} very-small">{{ 'Admin' if update.updated_by.is_admin() else 'User' }}</span>
+                                </div>
+                                <span class="text-muted very-small">{{ update.created_at.strftime('%d %b, %I:%M %p') }}</span>
+                            </div>
+                            {% if update.old_status != update.new_status and update.old_status %}
+                            <div class="mb-2">
+                                <span class="badge bg-secondary-soft text-secondary very-small">{{ update.old_status.replace('_',' ').title() }}</span>
+                                <i class="bi bi-arrow-right text-muted mx-1"></i>
+                                <span class="badge bg-primary-soft text-primary very-small">{{ update.new_status.replace('_',' ').title() }}</span>
+                            </div>
+                            {% endif %}
+                            <p class="mb-0 small">{{ update.message }}</p>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Right: Admin Actions -->
+        <div class="col-lg-5">
+            <div class="glass-card p-4 mb-4 sticky-top" style="top: 80px;">
+                <h5 class="fw-semibold mb-4"><i class="bi bi-pencil-square me-2 text-primary"></i>Update Complaint</h5>
+                <form method="POST">
+                    <div class="row g-3">
+                        <div class="col-6">
+                            <label class="form-label fw-medium small">Status <span class="text-danger">*</span></label>
+                            <select class="form-select form-control-glass" name="status">
+                                {% for s in statuses %}
+                                <option value="{{ s }}" {{ 'selected' if complaint.status == s }}>{{ s.replace('_',' ').title() }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label fw-medium small">Priority</label>
+                            <select class="form-select form-control-glass" name="priority">
+                                {% for p in priorities %}
+                                <option value="{{ p }}" {{ 'selected' if complaint.priority == p }}>{{ p.title() }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-medium small">Assign To</label>
+                            <select class="form-select form-control-glass" name="assigned_to_id">
+                                <option value="">-- Unassigned --</option>
+                                {% for admin in admins %}
+                                <option value="{{ admin.id }}" {{ 'selected' if complaint.assigned_to_id == admin.id }}>
+                                    {{ admin.full_name or admin.username }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-medium small">Update Message <span class="text-danger">*</span></label>
+                            <textarea class="form-control form-control-glass" name="message" rows="3"
+                                placeholder="Describe the action taken or status update..."></textarea>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-medium small">Resolution Notes (if resolved)</label>
+                            <textarea class="form-control form-control-glass" name="resolution_notes" rows="2"
+                                placeholder="Describe how the issue was resolved...">{{ complaint.resolution_notes or '' }}</textarea>
+                        </div>
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="bi bi-send me-2"></i>Submit Update
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Quick Info -->
+            <div class="glass-card p-4">
+                <h6 class="fw-semibold mb-3 text-muted text-uppercase small">Complainant Details</h6>
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <div class="profile-avatar-md">{{ complaint.author.full_name[0] if complaint.author.full_name else 'U' }}</div>
+                    <div>
+                        <div class="fw-semibold">{{ complaint.author.full_name or complaint.author.username }}</div>
+                        <div class="text-muted small">{{ complaint.author.email }}</div>
+                        {% if complaint.author.phone %}<div class="text-muted small"><i class="bi bi-phone me-1"></i>{{ complaint.author.phone }}</div>{% endif %}
+                    </div>
+                </div>
+                <div class="info-row"><span class="info-label">Member Since</span><span class="info-value">{{ complaint.author.created_at.strftime('%d %b %Y') }}</span></div>
+                <div class="info-row"><span class="info-label">Total Complaints</span><span class="info-value">{{ complaint.author.complaints.count() }}</span></div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

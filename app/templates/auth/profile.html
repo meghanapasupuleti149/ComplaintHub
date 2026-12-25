@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}My Profile{% endblock %}
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="page-header mb-4">
+                <h2 class="fw-bold"><i class="bi bi-person-circle me-2 text-primary"></i>My Profile</h2>
+            </div>
+            <div class="glass-card p-4 p-md-5">
+                <div class="d-flex align-items-center gap-4 mb-5">
+                    <div class="profile-avatar-lg">{{ current_user.full_name[0] if current_user.full_name else current_user.username[0] }}</div>
+                    <div>
+                        <h4 class="fw-bold mb-1">{{ current_user.full_name or current_user.username }}</h4>
+                        <p class="text-muted mb-1"><i class="bi bi-envelope me-1"></i>{{ current_user.email }}</p>
+                        <span class="badge bg-{{ 'danger' if current_user.is_admin() else 'primary' }}-soft text-{{ 'danger' if current_user.is_admin() else 'primary' }} px-3">
+                            {{ 'Administrator' if current_user.is_admin() else 'Citizen' }}
+                        </span>
+                    </div>
+                </div>
+                <form method="POST">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-medium">Full Name</label>
+                            <input type="text" class="form-control form-control-glass" name="full_name" value="{{ current_user.full_name }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-medium">Phone</label>
+                            <input type="tel" class="form-control form-control-glass" name="phone" value="{{ current_user.phone or '' }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-medium">Username</label>
+                            <input type="text" class="form-control form-control-glass" value="{{ current_user.username }}" disabled>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-medium">Email</label>
+                            <input type="email" class="form-control form-control-glass" value="{{ current_user.email }}" disabled>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-medium">Preferred Language</label>
+                            <select class="form-select form-control-glass" name="language">
+                                <option value="en" {{ 'selected' if current_user.language == 'en' }}>English</option>
+                                <option value="te" {{ 'selected' if current_user.language == 'te' }}>తెలుగు (Telugu)</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-medium">Member Since</label>
+                            <input type="text" class="form-control form-control-glass" value="{{ current_user.created_at.strftime('%d %B %Y') }}" disabled>
+                        </div>
+                        <div class="col-12"><hr class="my-2"></div>
+                        <div class="col-12"><h6 class="fw-semibold text-muted">Change Password (leave blank to keep current)</h6></div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-medium">New Password</label>
+                            <input type="password" class="form-control form-control-glass" name="new_password" placeholder="Min 6 characters">
+                        </div>
+                        <div class="col-12 mt-3">
+                            <button type="submit" class="btn btn-primary px-5">
+                                <i class="bi bi-check-circle me-2"></i>Save Changes
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

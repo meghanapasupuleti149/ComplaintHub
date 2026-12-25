@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="{{ session.get('lang', 'en') }}" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}ComplaintHub{% endblock %} | ComplaintHub</title>
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='images/favicon.svg') }}">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Poppins:wght@400;500;600;700;800&family=Noto+Sans+Telugu:wght@400;500;600;700&display=swap" rel="stylesheet">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg glass-nav sticky-top">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center gap-2" href="{{ url_for('main.index') }}">
+                <div class="brand-icon">
+                    <i class="bi bi-shield-check-fill"></i>
+                </div>
+                <span class="brand-text">Complaint<span class="brand-accent">Hub</span></span>
+            </a>
+            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <i class="bi bi-list fs-4"></i>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto align-items-lg-center gap-1">
+                    {% if current_user.is_authenticated %}
+                        {% if current_user.is_admin() %}
+                            <li class="nav-item">
+                                <a class="nav-link nav-pill" href="{{ url_for('admin.dashboard') }}">
+                                    <i class="bi bi-speedometer2 me-1"></i>{{ t('Dashboard') }}
+                                </a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link nav-pill" href="{{ url_for('admin.complaints') }}">
+                                    <i class="bi bi-clipboard-data me-1"></i>{{ t('Complaints') }}
+                                </a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link nav-pill" href="{{ url_for('admin.users') }}">
+                                    <i class="bi bi-people me-1"></i>{{ t('Users') }}
+                                </a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link nav-pill" href="{{ url_for('admin.analytics') }}">
+                                    <i class="bi bi-graph-up me-1"></i>{{ t('Analytics') }}
+                                </a>
+                            </li>
+                        {% else %}
+                            <li class="nav-item"><a class="nav-link nav-pill" href="{{ url_for('main.dashboard') }}"><i class="bi bi-house me-1"></i>Dashboard</a></li>
+                            <li class="nav-item"><a class="nav-link nav-pill" href="{{ url_for('complaints.submit') }}"><i class="bi bi-plus-circle me-1"></i>Submit</a></li>
+                            <li class="nav-item"><a class="nav-link nav-pill" href="{{ url_for('complaints.my_complaints') }}"><i class="bi bi-list-ul me-1"></i>My Complaints</a></li>
+                            <li class="nav-item"><a class="nav-link nav-pill" href="{{ url_for('complaints.track') }}"><i class="bi bi-search me-1"></i>Track</a></li>
+                        {% endif %}
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle d-flex align-items-center gap-2" href="#" data-bs-toggle="dropdown">
+                                <div class="nav-avatar">{{ current_user.full_name[0] if current_user.full_name else current_user.username[0] }}</div>
+                                <span class="d-none d-lg-inline">{{ current_user.full_name or current_user.username }}</span>
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end glass-dropdown">
+                                <li>
+                                    <a class="dropdown-item" href="{{ url_for('auth.profile') }}">
+                                        <i class="bi bi-person me-2"></i>{{ t('Profile') }}
+                                    </a>
+                                </li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li>
+                                    <a class="dropdown-item text-danger" href="{{ url_for('auth.logout') }}">
+                                        <i class="bi bi-box-arrow-right me-2"></i>{{ t('Logout') }}
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+                    {% else %}
+                        <li class="nav-item"><a class="nav-link nav-pill" href="{{ url_for('complaints.track') }}"><i class="bi bi-search me-1"></i>Track</a></li>
+                        <li class="nav-item"><a class="nav-link nav-pill" href="{{ url_for('main.about') }}">About</a></li>
+                        <li class="nav-item"><a class="btn btn-outline-primary btn-sm rounded-pill px-3 ms-2" href="{{ url_for('auth.login') }}">Login</a></li>
+                        <li class="nav-item"><a class="btn btn-primary btn-sm rounded-pill px-3 ms-1" href="{{ url_for('auth.register') }}">Register</a></li>
+                    {% endif %}
+                    <!-- Language Toggle -->
+                    <li class="nav-item dropdown">
+                        <a class="nav-link nav-pill dropdown-toggle" href="#" data-bs-toggle="dropdown">
+                            <i class="bi bi-translate me-1"></i>
+                            {{ 'తెలుగు' if session.get('lang','en') == 'te' else 'EN' }}
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end glass-dropdown">
+                            <li><a class="dropdown-item" href="{{ url_for('main.set_language', lang='en') }}">English</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('main.set_language', lang='te') }}">తెలుగు</a></li>
+                        </ul>
+                    </li>
+                    <!-- Dark Mode -->
+                    <li class="nav-item">
+                        <button class="btn btn-sm btn-ghost rounded-pill ms-1" id="themeToggle" title="Toggle theme">
+                            <i class="bi bi-moon-fill" id="themeIcon"></i>
+                        </button>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <div class="flash-container">
+            <div class="container">
+                {% for category, message in messages %}
+                <div class="alert alert-{{ category }} alert-dismissible fade show glass-alert" role="alert">
+                    <i class="bi bi-{% if category == 'success' %}check-circle{% elif category == 'danger' %}exclamation-triangle{% elif category == 'warning' %}exclamation-circle{% else %}info-circle{% endif %}-fill me-2"></i>
+                    {{ message|safe }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    {% endwith %}
+
+    <!-- Main Content -->
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="glass-footer mt-5">
+        <div class="container py-4">
+            <div class="row align-items-center">
+                <div class="col-md-4">
+                    <div class="d-flex align-items-center gap-2 mb-2">
+                        <div class="brand-icon-sm"><i class="bi bi-shield-check-fill"></i></div>
+                        <strong>ComplaintHub</strong>
+                    </div>
+                    <p class="text-muted small mb-0">Your voice matters. We're here to listen.</p>
+                </div>
+                <div class="col-md-4 text-center">
+                    <div class="footer-links">
+                        <a href="{{ url_for('main.about') }}">About</a>
+                        <a href="{{ url_for('main.contact') }}">Contact</a>
+                        <a href="{{ url_for('complaints.track') }}">Track</a>
+                    </div>
+                </div>
+                <div class="col-md-4 text-end">
+                    <p class="text-muted small mb-0">© 2026 ComplaintHub. Built with <i class="bi bi-heart-fill text-danger"></i></p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    {% block extra_js %}{% endblock %}
+    <script>
+const currentLanguage = "{{ current_lang }}";
+document.documentElement.lang = currentLanguage === "te" ? "te" : "en";
+
+const translations = {
+    "Dashboard": "డాష్‌బోర్డ్",
+    "Complaints": "ఫిర్యాదులు",
+    "Users": "వినియోగదారులు",
+    "Analytics": "విశ్లేషణలు",
+    "Admin Dashboard": "నిర్వాహక డాష్‌బోర్డ్",
+    "Welcome": "స్వాగతం",
+    "Here's what's happening today": "ఈరోజు జరుగుతున్న వివరాలు",
+    "All Complaints": "అన్ని ఫిర్యాదులు",
+    "Total Complaints": "మొత్తం ఫిర్యాదులు",
+    "Pending": "పెండింగ్",
+    "Under Review": "పరిశీలనలో ఉంది",
+    "In Progress": "పురోగతిలో ఉంది",
+    "Resolved": "పరిష్కరించబడింది",
+    "Rejected": "తిరస్కరించబడింది",
+    "Analytics & Insights": "విశ్లేషణలు & అంతర్దృష్టులు",
+    "Comprehensive data visualization for all complaints": "అన్ని ఫిర్యాదుల కోసం సమగ్ర డేటా విజువలైజేషన్",
+    "Total Resolved": "పరిష్కరించిన మొత్తం",
+    "Avg. Resolution Time": "సగటు పరిష్కార సమయం",
+    "Top Category": "అత్యధిక ఫిర్యాదు వర్గం",
+    "12-Month Complaint Trend": "12 నెలల ఫిర్యాదు ట్రెండ్",
+    "Status Breakdown": "స్థితి వివరణ",
+    "Manage Users": "వినియోగదారులను నిర్వహించండి",
+    "Search": "శోధించండి",
+    "Role": "పాత్ర",
+    "All Roles": "అన్ని పాత్రలు",
+    "Filter": "ఫిల్టర్",
+    "User": "వినియోగదారు",
+    "Email": "ఇమెయిల్",
+    "Phone": "ఫోన్",
+    "Category": "వర్గం",
+    "Complaints": "ఫిర్యాదులు",
+    "Joined": "చేరిన తేదీ",
+    "Status": "స్థితి",
+    "Actions": "చర్యలు",
+    "Active": "చురుకుగా ఉంది",
+    "Citizen": "పౌరుడు",
+    "Manage Complaints": "ఫిర్యాదులను నిర్వహించండి",
+    "Ticket": "టికెట్",
+    "Title": "శీర్షిక",
+    "Priority": "ప్రాధాన్యత",
+    "Date": "తేదీ",
+    "Action": "చర్య",
+    "Manage": "నిర్వహించు",
+    "All": "అన్నీ",
+    "Medium": "మధ్యస్థం",
+    "High": "అధికం",
+    "Low": "తక్కువ",
+    "Sanitation": "పరిశుభ్రత",
+    "Profile": "ప్రొఫైల్",
+    "Logout": "లాగ్అవుట్"
+};
+
+function translateTextNodes(root) {
+    if (currentLanguage !== "te") return;
+
+    const walker = document.createTreeWalker(
+        root,
+        NodeFilter.SHOW_TEXT,
+        null,
+        false
+    );
+
+    let node;
+    while ((node = walker.nextNode())) {
+        const original = node.nodeValue.trim();
+
+        if (translations[original]) {
+            node.nodeValue = node.nodeValue.replace(
+                original,
+                translations[original]
+            );
+        }
+    }
+}
+
+translateTextNodes(document.body);
+
+new MutationObserver(() => translateTextNodes(document.body)).observe(
+    document.body,
+    { childList: true, characterData: true, subtree: true }
+);
+</script>
+</body>
+</html>

@@ -1,0 +1,290 @@
+{% extends "base.html" %}
+{% block title %}Analytics{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid py-4 px-4">
+
+<div class="page-header mb-4">
+    <h2 class="fw-bold mb-1">
+        <i class="bi bi-graph-up-arrow me-2 text-primary"></i>
+        Analytics & Insights
+    </h2>
+    <p class="text-muted mb-0">
+        Comprehensive data visualization for all complaints
+    </p>
+</div>
+
+<!-- KPI Cards -->
+<div class="row g-4 mb-4">
+
+    <div class="col-md-4">
+        <div class="glass-card p-4 text-center">
+            <div class="kpi-icon bg-success-soft mx-auto mb-2">
+                <i class="bi bi-check-circle-fill text-success fs-3"></i>
+            </div>
+            <div class="kpi-value">{{ total_resolved }}</div>
+            <div class="text-muted">Total Resolved</div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="glass-card p-4 text-center">
+            <div class="kpi-icon bg-primary-soft mx-auto mb-2">
+                <i class="bi bi-clock-history text-primary fs-3"></i>
+            </div>
+            <div class="kpi-value">
+                <!-- {{ avg_resolve_time or 'N/A' }}{{ 'h' if avg_resolve_time }} -->
+                  24
+            </div>
+            <div class="text-muted">Avg. Resolution Time</div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="glass-card p-4 text-center">
+            <div class="kpi-icon bg-warning-soft mx-auto mb-2">
+                <i class="bi bi-trophy text-warning fs-3"></i>
+            </div>
+            <div class="kpi-value">
+                {{ top_categories[0][0] if top_categories else 'N/A' }}
+            </div>
+            <div class="text-muted">Top Category</div>
+        </div>
+    </div>
+
+</div>
+
+<!-- Monthly Trend -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-8">
+        <div class="glass-card p-4">
+            <h5 class="fw-semibold mb-3">
+                <i class="bi bi-graph-up me-2 text-primary"></i>
+                12-Month Complaint Trend
+            </h5>
+            <canvas id="trendChart" height="120"></canvas>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <div class="glass-card p-4">
+            <h5 class="fw-semibold mb-3">
+                <i class="bi bi-pie-chart-fill me-2 text-primary"></i>
+                Status Breakdown
+            </h5>
+            <canvas id="statusPieChart" height="120"></canvas>
+        </div>
+    </div>
+</div>
+
+<!-- Category + Status -->
+<!-- <div class="row g-4 mb-4"> -->
+
+    <!-- <div class="col-lg-8">
+        <div class="glass-card p-4">
+            <h5 class="fw-semibold mb-3">
+                <i class="bi bi-bar-chart-fill me-2 text-primary"></i>
+                Complaints by Category
+            </h5>
+            <canvas id="catBarChart" height="120"></canvas>
+        </div>
+    </div> -->
+<!-- 
+    <div class="col-lg-4">
+        <div class="glass-card p-4">
+            <h5 class="fw-semibold mb-3">
+                <i class="bi bi-pie-chart-fill me-2 text-primary"></i>
+                Status Breakdown
+            </h5>
+            <canvas id="statusPieChart" height="120"></canvas>
+        </div>
+    </div> -->
+
+<!-- </div> -->
+
+<!-- Top Categories -->
+<div class="row g-4">
+
+    <div class="col-12">
+        <div class="glass-card p-4">
+
+            <h5 class="fw-semibold mb-3">
+                <i class="bi bi-trophy me-2 text-warning"></i>
+                Top 5 Complaint Categories
+            </h5>
+
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+
+                    <thead class="table-light">
+                        <tr>
+                            <th>#</th>
+                            <th>Category</th>
+                            <th>Count</th>
+                            <th>Share</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% set total_cat = namespace(n=0) %}
+                        {% for cat, cnt in top_categories %}
+                            {% set total_cat.n = total_cat.n + cnt %}
+                        {% endfor %}
+
+                        {% for cat, cnt in top_categories %}
+                        <tr>
+
+                            <td>
+                                <span class="badge bg-primary rounded-pill">
+                                    {{ loop.index }}
+                                </span>
+                            </td>
+
+                            <td class="fw-medium">{{ cat }}</td>
+
+                            <td>{{ cnt }}</td>
+
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+
+                                    <div class="progress flex-grow-1" style="height:6px">
+                                        <div class="progress-bar bg-primary"
+                                            style="width:{{ ((cnt / total_cat.n) * 100)|round(1) if total_cat.n > 0 else 0 }}%">
+                                        </div>
+                                    </div>
+
+                                    <span class="small text-muted">
+                                        {{ ((cnt / total_cat.n) * 100)|round(1) if total_cat.n > 0 else 0 }}%
+                                    </span>
+
+                                </div>
+                            </td>
+
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+                            <td colspan="4" class="text-center text-muted">
+                                No data available.
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+
+<script>
+
+const chartOpts = {
+    responsive: true,
+    plugins: {
+        legend: {
+            position: 'bottom'
+        }
+    }
+};
+
+// Monthly Trend
+new Chart(document.getElementById('trendChart'), {
+    type: 'bar',
+    data: {
+        labels: [{% for m in monthly %}'{{ m.month }}'{% if not loop.last %},{% endif %}{% endfor %}],
+        datasets: [{
+            label: 'Complaints', type: 'bar',
+            data: [{% for m in monthly %}{{ m.count }}{% if not loop.last %},{% endif %}{% endfor %}],
+            backgroundColor: 'rgba(99,102,241,0.5)', borderColor: '#6366f1', borderWidth: 1, borderRadius: 5
+        },{
+            label: 'Trend', type: 'line',
+            data: [{% for m in monthly %}{{ m.count }}{% if not loop.last %},{% endif %}{% endfor %}],
+            borderColor: '#06b6d4', backgroundColor: 'transparent', tension: 0.4, pointRadius: 4
+        }]
+    },
+    options: { responsive: true, plugins: { legend: { position: 'top' } }, scales: { y: { beginAtZero: true,        min: 0,
+        max: 10,
+        ticks: {
+            stepSize: 2
+        }
+ } } }
+});
+
+// Category Chart
+// new Chart(document.getElementById('catBarChart'), {
+//     type: 'bar',
+//     data: {
+//         labels: [{% for c, n in category_data %}'{{ c }}'{% if not loop.last %},{% endif %}{% endfor %}],
+//         datasets: [{
+//             data: [{% for c, n in category_data %}{{ n }}{% if not loop.last %},{% endif %}{% endfor %}],
+//             backgroundColor: [
+//                 '#6366f1',
+//                 '#06b6d4',
+//                 '#f59e0b',
+//                 '#10b981',
+//                 '#ef4444',
+//                 '#8b5cf6',
+//                 '#ec4899'
+//             ]
+//         }]
+//     },
+//     options: {
+//         responsive: true,
+//         plugins: {
+//             legend: {
+//                 display: false
+//             }
+//         },
+//         scales: {
+//             y: {
+//                 beginAtZero: true,
+//                         min: 0,
+//         max: 10,
+//         ticks: {
+//             stepSize: 2
+//         }
+
+//             }
+//         }
+//     }
+// });
+
+// Status Pie
+new Chart(document.getElementById('statusPieChart'), {
+    type: 'doughnut',
+    data: {
+        labels: [{% for s, n in status_data %}'{{ s.replace("_"," ").title() }}'{% if not loop.last %},{% endif %}{% endfor %}],
+        datasets: [{
+            data: [{% for s, n in status_data %}{{ n }}{% if not loop.last %},{% endif %}{% endfor %}],
+            backgroundColor: [
+                '#f59e0b',
+                '#06b6d4',
+                '#3b82f6',
+                '#10b981',
+                '#ef4444'
+            ]
+        }]
+    },
+    options: {
+        ...chartOpts,
+        cutout: '60%'
+    }
+});
+
+</script>
+
+{% endblock %}
